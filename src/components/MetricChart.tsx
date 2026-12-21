@@ -100,7 +100,7 @@ function pointDot(s: MetricSeries, markers: boolean, radius: number) {
           data-testid="regression-marker"
           d={`M${cx} ${cy - r}L${cx + r} ${cy}L${cx} ${cy + r}L${cx - r} ${cy}Z`}
           fill={s.color}
-          stroke="#ffffff"
+          stroke="var(--ink)"
           strokeWidth={2}
         />
       );
@@ -226,8 +226,8 @@ function MetricChart({ title, unit, data, series, bases, fitAxis, pinnedIndex, o
   const marked = markers && data.some(row => series.some(s => riseOf(row, s.key) !== null));
 
   return (
-    <section ref={sectionRef} className="p-6 bg-black/40 border-t border-[#00ff9d]/20" aria-label={title}>
-      {exportError && <p role="alert" className="text-[10px] text-[#ff0080] uppercase mb-2">{exportError}</p>}
+    <section ref={sectionRef} className="p-6 bg-surface/40 border-t border-accent/20" aria-label={title}>
+      {exportError && <p role="alert" className="text-[10px] text-alert uppercase mb-2">{exportError}</p>}
       <ChartFullscreen
         title={title}
         available={reported}
@@ -235,7 +235,7 @@ function MetricChart({ title, unit, data, series, bases, fitAxis, pinnedIndex, o
           <button
             type="button"
             onClick={handleDownload}
-            className="glass-button px-2 py-1 text-[10px] uppercase tracking-widest whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00ff9d]"
+            className="glass-button px-2 py-1 text-[10px] uppercase tracking-widest whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             aria-label={`Download ${title} chart as PNG`}
           >
             Download PNG
@@ -245,7 +245,7 @@ function MetricChart({ title, unit, data, series, bases, fitAxis, pinnedIndex, o
           <>
             {title}
             {helpFor(title) && <HelpTip help={helpFor(title)!} />}{' '}
-            <span className="text-[#00ff9d]/60 font-normal">
+            <span className="text-accent/60 font-normal">
               ({relative ? `% change since ${data[0]?.commit ?? 'the first snapshot'}` : unit})
             </span>
           </>
@@ -265,17 +265,17 @@ function MetricChart({ title, unit, data, series, bases, fitAxis, pinnedIndex, o
             </div>
           )}
           {axis && effectiveMode === 'fit' && axis.domain[0] > 0 && (
-            <p className="text-xs text-[#00ff9d]/80 mb-2">
+            <p className="text-xs text-accent/80 mb-2">
               Axis starts at {exactNumber(axis.domain[0], numberUnit, settings.locale)}, not at zero: differences look larger than they are.
             </p>
           )}
           {axis && effectiveMode === 'log' && (
-            <p className="text-xs text-[#00ff9d]/80 mb-2">
+            <p className="text-xs text-accent/80 mb-2">
               Log scale: each gridline is ten times the one below.{values.includes(0) && ' Zeros are drawn on the bottom line at 0.'}
             </p>
           )}
           {axis && effectiveMode !== 'log' && canLog && hasExtremeValue(values) && (
-            <p className="text-xs text-[#00ff9d]/80 mb-2">
+            <p className="text-xs text-accent/80 mb-2">
               One value is far above the others and flattens them. Choose Log to read the rest; no value is hidden.
             </p>
           )}
@@ -293,7 +293,7 @@ function MetricChart({ title, unit, data, series, bases, fitAxis, pinnedIndex, o
                 }}
                 style={{ cursor: 'pointer' }}
               >
-                <CartesianGrid strokeDasharray="2 2" stroke="rgba(0,255,157,0.1)" vertical={false} />
+                <CartesianGrid strokeDasharray="2 2" stroke="color-mix(in srgb, var(--accent) 10%, transparent)" vertical={false} />
                 <XAxis
                   dataKey={timed ? 'time' : 'commit'}
                   {...(timed
@@ -305,17 +305,17 @@ function MetricChart({ title, unit, data, series, bases, fitAxis, pinnedIndex, o
                         tickFormatter: (value: number) => formatTick(value, last - first),
                       }
                     : {})}
-                  stroke="#00ff9d"
-                  tick={{ fill: '#00ff9d', fontSize: fontSize(large), fontFamily: 'monospace' }}
+                  stroke="var(--accent)"
+                  tick={{ fill: 'var(--accent)', fontSize: fontSize(large), fontFamily: 'monospace' }}
                   tickMargin={12}
-                  axisLine={{ stroke: '#00ff9d', strokeOpacity: 0.3 }}
+                  axisLine={{ stroke: 'var(--accent)', strokeOpacity: 0.3 }}
                   tickLine={false}
                 />
                 <YAxis
-                  stroke="#00ff9d"
-                  tick={{ fill: '#00ff9d', fontSize: fontSize(large), fontFamily: 'monospace' }}
+                  stroke="var(--accent)"
+                  tick={{ fill: 'var(--accent)', fontSize: fontSize(large), fontFamily: 'monospace' }}
                   tickFormatter={(value: number) => (relative ? percent(value) : shortNumber(value, numberUnit, settings))}
-                  axisLine={{ stroke: '#00ff9d', strokeOpacity: 0.3 }}
+                  axisLine={{ stroke: 'var(--accent)', strokeOpacity: 0.3 }}
                   tickLine={false}
                   tickMargin={12}
                   allowDecimals={relative}
@@ -323,12 +323,12 @@ function MetricChart({ title, unit, data, series, bases, fitAxis, pinnedIndex, o
                   domain={axis ? axis.domain : ['auto', 'auto']}
                   ticks={axis?.ticks}
                   interval={axis ? 0 : 'preserveEnd'}
-                  label={{ value: axisUnit, angle: -90, position: 'insideLeft', fill: '#00ff9d', fontSize: fontSize(large), fontFamily: 'monospace' }}
+                  label={{ value: axisUnit, angle: -90, position: 'insideLeft', fill: 'var(--accent)', fontSize: fontSize(large), fontFamily: 'monospace' }}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: 'rgba(3, 3, 3, 0.9)',
-                    border: '1px solid #00ff9d',
+                    backgroundColor: 'var(--tooltip-bg)',
+                    border: '1px solid var(--accent)',
                     borderRadius: '0px',
                     padding: '12px',
                     fontFamily: 'monospace',
@@ -337,8 +337,8 @@ function MetricChart({ title, unit, data, series, bases, fitAxis, pinnedIndex, o
                     whiteSpace: 'normal',
                     overflowWrap: 'anywhere',
                   }}
-                  itemStyle={{ color: '#ffffff', padding: '4px 0', fontSize: '12px' }}
-                  labelStyle={{ color: '#00ff9d', marginBottom: '8px', fontWeight: 'bold', fontSize: '12px' }}
+                  itemStyle={{ color: 'var(--ink)', padding: '4px 0', fontSize: '12px' }}
+                  labelStyle={{ color: 'var(--accent)', marginBottom: '8px', fontWeight: 'bold', fontSize: '12px' }}
                   formatter={(value, _name, item) => {
                     const n = Number(value);
                     const text = !relative ? exactNumber(n, numberUnit, settings.locale) : n === 0 ? '0% (no change)' : percent(n);
@@ -359,7 +359,7 @@ function MetricChart({ title, unit, data, series, bases, fitAxis, pinnedIndex, o
                       : timed ? `${formatFull(Number(label))}${commit ? ` · ${commit}` : ''}` : String(label);
                     return note !== undefined ? `${text}: ${note}` : text;
                   }}
-                  cursor={{ stroke: 'rgba(0,255,157,0.5)', strokeWidth: 1, strokeDasharray: '4 4' }}
+                  cursor={{ stroke: 'color-mix(in srgb, var(--accent) 50%, transparent)', strokeWidth: 1, strokeDasharray: '4 4' }}
                   // Each chart keeps its tooltip inside its own box, so they never overlap or leave the screen.
                   allowEscapeViewBox={{ x: false, y: false }}
                   isAnimationActive={false}
@@ -368,19 +368,19 @@ function MetricChart({ title, unit, data, series, bases, fitAxis, pinnedIndex, o
                   <ReleaseMarkerLine key={`release-${r.marker.commit}-${r.x}`} x={r.x} names={r.marker.names} slot={r.slot} />
                 ))}
                 {noted.map(n => (
-                  <ReferenceLine key={`note-${n.commit}`} x={n.x} stroke="#ff0080" strokeDasharray="3 3" label={{ value: 'note', position: 'insideTopLeft', fill: '#ff0080', fontSize: 10, fontFamily: 'monospace' }} />
+                  <ReferenceLine key={`note-${n.commit}`} x={n.x} stroke="var(--alert)" strokeDasharray="3 3" label={{ value: 'note', position: 'insideTopLeft', fill: 'var(--alert)', fontSize: 10, fontFamily: 'monospace' }} />
                 ))}
                 {pinnedIndex !== null && data[pinnedIndex] && (
                   // shortcut: positioned by commit label, so two snapshots with the same short SHA share a line; key by index if that shows up.
-                  <ReferenceLine x={timed ? times?.[pinnedIndex] : data[pinnedIndex].commit} stroke="#ffffff" strokeWidth={2} ifOverflow="hidden" />
+                  <ReferenceLine x={timed ? times?.[pinnedIndex] : data[pinnedIndex].commit} stroke="var(--ink)" strokeWidth={2} ifOverflow="hidden" />
                 )}
                 {relative && (
                   <ReferenceLine
                     y={0}
-                    stroke="#ffffff"
+                    stroke="var(--ink)"
                     strokeOpacity={0.6}
                     strokeDasharray="2 4"
-                    label={{ value: '0% no change', position: 'insideTopRight', fill: '#ffffff', fontSize: 10, fontFamily: 'monospace' }}
+                    label={{ value: '0% no change', position: 'insideTopRight', fill: 'var(--ink)', fontSize: 10, fontFamily: 'monospace' }}
                   />
                 )}
                 {series.map(s => (
@@ -402,33 +402,33 @@ function MetricChart({ title, unit, data, series, bases, fitAxis, pinnedIndex, o
           </div>
           <ReleaseMarkerList title={title} markers={releaseLines.map(r => r.marker)} />
           {noted.length > 0 && (
-            <ul aria-label={`${title} notes`} className="mt-3 space-y-1 text-[10px] text-[#00ff9d]/80">
-              {noted.map(n => <li key={n.commit} className="break-words"><span className="text-[#ff0080] font-bold">Note on {n.commit}:</span> {n.text}</li>)}
+            <ul aria-label={`${title} notes`} className="mt-3 space-y-1 text-[10px] text-accent/80">
+              {noted.map(n => <li key={n.commit} className="break-words"><span className="text-alert font-bold">Note on {n.commit}:</span> {n.text}</li>)}
             </ul>
           )}
           {series.length > 1 && (
             <SeriesLegend title={title} series={series} hidden={hidden} onToggle={toggle} onOnly={only} onShowAll={showAll} refused={refused} />
           )}
           {timed && (
-            <p className="text-[10px] text-[#00ff9d]/70 mt-2" role="note" aria-label="Time axis">
+            <p className="text-[10px] text-accent/70 mt-2" role="note" aria-label="Time axis">
               Times are in your time zone: {zoneLabel(first)}. From {formatFull(first)} to {formatFull(last)}.
             </p>
           )}
           {marked && (
-            <p className="text-[10px] text-[#00ff9d]/70 uppercase mt-2">
+            <p className="text-[10px] text-accent/70 uppercase mt-2">
               ◆ A diamond marks a rise of more than {regressionLimitPct}% since the previous measurement.
               {sum && ' With all functions selected, a marker refers to the sum over all functions, not to one function.'}
             </p>
           )}
           {notes.map(note => (
-            <p key={note} className={`${large ? 'text-xs' : 'text-[10px]'} text-[#00ff9d]/70 uppercase mt-2`}>{note}</p>
+            <p key={note} className={`${large ? 'text-xs' : 'text-[10px]'} text-accent/70 uppercase mt-2`}>{note}</p>
           ))}
           <ul className="sr-only" aria-label={`${title} summary`}>
             {series.map(s => <li key={s.key}>{textAlternative(data, s, numberUnit, settings, bases, markers, sum, hidden.has(s.key), regressionLimitPct)}</li>)}
           </ul>
         </>
       ) : (
-        <p className="text-xs text-[#00ff9d]/60 uppercase">Not reported in these snapshots.</p>
+        <p className="text-xs text-accent/60 uppercase">Not reported in these snapshots.</p>
       )}
       </ChartFullscreen>
     </section>

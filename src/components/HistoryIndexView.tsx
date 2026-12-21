@@ -33,16 +33,16 @@ function HistoryIndexView({ index, contracts, onOpen }: HistoryIndexViewProps) {
 
   return (
     <section className="glass-panel p-6" aria-labelledby="histories-heading">
-      <h2 id="histories-heading" className="text-lg font-bold text-[#00ff9d] flex items-center gap-2 uppercase tracking-widest">
+      <h2 id="histories-heading" className="text-lg font-bold text-accent flex items-center gap-2 uppercase tracking-widest">
         <Layers className="w-5 h-5" aria-hidden="true" />
         Project histories
       </h2>
-      <p role="status" className="text-xs text-[#00ff9d]/60 mt-2 uppercase">
+      <p role="status" className="text-xs text-accent/60 mt-2 uppercase">
         {contracts.length} of {index.entries.length} histories listed · {available} available
         {contracts.length > available && ` · ${contracts.length - available} unavailable`}. Choose one to see its charts and tables.
       </p>
       {index.entries.length === 0 && (
-        <p role="note" className="text-xs text-[#ffd400] mt-4">This index lists no histories.</p>
+        <p role="note" className="text-xs text-s4 mt-4">This index lists no histories.</p>
       )}
       <ul className="mt-6 space-y-2" aria-label="Histories in this index">
         {contracts.map(contract => {
@@ -53,11 +53,11 @@ function HistoryIndexView({ index, contracts, onOpen }: HistoryIndexViewProps) {
             return <span aria-label={`${label}: ${value}`}>{value}</span>;
           };
           return (
-            <li key={`${contract.name}\u0000${contract.path}`} className="border border-[#00ff9d]/20 p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <li key={`${contract.name}\u0000${contract.path}`} className="border border-accent/20 p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-[#00ff9d]">{contract.name}</p>
-                <p role={state.bad ? 'alert' : undefined} className={`text-xs ${state.bad ? 'text-[#ff0080]' : 'text-[#00ff9d]/70'}`}>{state.text}</p>
-                <p className="text-[10px] text-[#00ff9d]/60 uppercase mt-1">
+                <p className="text-xs font-bold text-accent">{contract.name}</p>
+                <p role={state.bad ? 'alert' : undefined} className={`text-xs ${state.bad ? 'text-alert' : 'text-accent/70'}`}>{state.text}</p>
+                <p className="text-[10px] text-accent/60 uppercase mt-1">
                   Latest {latest && latest.commit_sha ? shortCommit(latest.commit_sha) : UNKNOWN} · CPU {metric('CPU instructions', 'cpu_instructions')} instructions · read {metric('Read bytes', 'read_bytes')} bytes · entries {metric('All entries', 'read_entries')}
                 </p>
               </div>

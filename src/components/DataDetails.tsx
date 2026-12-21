@@ -36,30 +36,30 @@ function DataDetails({ source, history }: { source: string; history: SnapshotHis
   ];
 
   return (
-    <details className="glass-panel mb-8 border border-[#00ff9d]/20 text-xs font-mono">
-      <summary className="cursor-pointer px-4 py-3 text-[#00ff9d] hover:bg-[#00ff9d]/10 flex items-center gap-2">
+    <details className="glass-panel mb-8 border border-accent/20 text-xs font-mono">
+      <summary className="cursor-pointer px-4 py-3 text-accent hover:bg-accent/10 flex items-center gap-2">
         <Database className="w-4 h-4 shrink-0" aria-hidden />
         <span className="font-bold uppercase tracking-widest">{t('details.title')}</span>
-        <span className="text-[#00ff9d]/60">
+        <span className="text-accent/60">
           · {t(details.snapshots === 1 ? 'details.snapshotOne' : 'details.snapshotMany', { count: details.snapshots })} ·{' '}
-          {count === 0 ? t('details.noOddities') : <span className="text-[#ff0080]">{t(count === 1 ? 'details.oddityOne' : 'details.oddityMany', { count })}</span>}
+          {count === 0 ? t('details.noOddities') : <span className="text-alert">{t(count === 1 ? 'details.oddityOne' : 'details.oddityMany', { count })}</span>}
         </span>
       </summary>
       <div className="px-4 pb-4">
         <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 mb-3">
           {rows.map(([term, value]) => (
             <div key={term} className="contents">
-              <dt className="text-[#00ff9d]/60 uppercase tracking-widest text-[10px] pt-0.5">{term}</dt>
-              <dd className="text-[#00ff9d] break-all">{value}</dd>
+              <dt className="text-accent/60 uppercase tracking-widest text-[10px] pt-0.5">{term}</dt>
+              <dd className="text-accent break-all">{value}</dd>
             </div>
           ))}
         </dl>
         {count === 0 ? (
-          <p className="text-[#00ff9d]/70 mb-3">{t('details.noneFound')}</p>
+          <p className="text-accent/70 mb-3">{t('details.noneFound')}</p>
         ) : (
           <ul aria-label={t('details.oddities')} className="space-y-1 mb-3">
             {details.oddities.map(o => (
-              <li key={o} className="text-[#ff0080] flex items-start gap-2">
+              <li key={o} className="text-alert flex items-start gap-2">
                 <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" aria-hidden /> <span>{o}</span>
               </li>
             ))}
@@ -69,7 +69,7 @@ function DataDetails({ source, history }: { source: string; history: SnapshotHis
           <button type="button" onClick={copyText} className="glass-button px-3 py-1.5 text-[10px] uppercase tracking-widest flex items-center gap-2">
             <ClipboardCopy className="w-3 h-3" aria-hidden /> {t('details.copy')}
           </button>
-          <span role="status" className="text-[10px] text-[#00ff9d]/70">
+          <span role="status" className="text-[10px] text-accent/70">
             {copyState === 'copied' && t('details.copied')}
             {copyState === 'failed' && t('details.copyBlocked')}
           </span>
@@ -80,7 +80,7 @@ function DataDetails({ source, history }: { source: string; history: SnapshotHis
             aria-label={t('details.textAria')}
             value={text}
             rows={text.split('\n').length}
-            className="glass-input w-full mt-3 p-2 text-[10px] text-[#00ff9d] font-mono"
+            className="glass-input w-full mt-3 p-2 text-[10px] text-accent font-mono"
             onFocus={event => event.currentTarget.select()}
           />
         )}

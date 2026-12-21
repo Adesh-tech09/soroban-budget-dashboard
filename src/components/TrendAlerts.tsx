@@ -31,7 +31,7 @@ function CapLine({ trend }: { trend: CapTrend }) {
           ? `at or above ${limitPct}%`
           : `projected to reach ${limitPct}% in about ${trend.commitsToWarning} commit${trend.commitsToWarning === 1 ? '' : 's'} (+${oneDecimal(trend.slope)} points per commit)`}
       </p>
-      <p className="text-[#00ff9d]/50">{t('alerts.last', { count: trend.recent.length, values: trend.recent.map(p => `${oneDecimal(p)}%`).join(', ') })}</p>
+      <p className="text-accent/50">{t('alerts.last', { count: trend.recent.length, values: trend.recent.map(p => `${oneDecimal(p)}%`).join(', ') })}</p>
       <CapProjectionChart trend={trend} />
     </>
   );
@@ -48,7 +48,7 @@ function CreepLine({ trend }: { trend: CreepTrend }) {
         {METRIC_LABELS[trend.metric]} rose in each of the last {trend.values.length - 1} measurements, +{oneDecimal(trend.totalPct)}% in total
         {trend.largestStepPct <= limitPct && ` (no single step above ${limitPct}%)`}
       </p>
-      <p className="text-[#00ff9d]/50">
+      <p className="text-accent/50">
         {trend.values.map((v, i) => (
           <span key={i}>
             {i > 0 && ' → '}
@@ -76,7 +76,7 @@ const MUTE_MODES: { mode: MuteMode; textKey: string; labelKey: string }[] = [
   { mode: 'always', textKey: 'alerts.forGood', labelKey: 'alerts.forGoodLabel' },
 ];
 
-const LINK_BUTTON = 'underline hover:text-[#00ff9d] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#00ff9d]';
+const LINK_BUTTON = 'underline hover:text-accent focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent';
 
 interface TrendAlertsProps {
   trends: Trend[];
@@ -124,28 +124,28 @@ function TrendAlerts({ trends, capRuleApplies, snapshotCount, onSelect, sourceKe
   return (
     <section
       aria-label={t('alerts.title')}
-      className={`glass-panel p-6 mb-8 font-mono ${flagged ? 'border border-[#ff0080] bg-[#ff0080]/5' : 'border border-[#00ff9d]/30'}`}
+      className={`glass-panel p-6 mb-8 font-mono ${flagged ? 'border border-alert bg-alert/5' : 'border border-accent/30'}`}
     >
-      <div className={`flex items-center gap-2 mb-4 ${flagged ? 'text-[#ff0080]' : 'text-[#00ff9d]'}`}>
+      <div className={`flex items-center gap-2 mb-4 ${flagged ? 'text-alert' : 'text-accent'}`}>
         {flagged ? <TrendingUp className="w-5 h-5" /> : <CheckCircle2 className="w-5 h-5" />}
         <h2 className="text-sm font-bold tracking-widest uppercase">{t('alerts.title')}</h2>
       </div>
       {!hasComparison ? (
-        <p className="text-xs text-[#00ff9d]/80">{t('alerts.needTwo')}</p>
+        <p className="text-xs text-accent/80">{t('alerts.needTwo')}</p>
       ) : flagged ? (
         <ul className="space-y-4">
           {active.map(alert => (
-            <li key={alertId(alert)} className="text-xs text-[#00ff9d]/80 leading-relaxed border-l-2 border-[#ff0080] pl-3">
+            <li key={alertId(alert)} className="text-xs text-accent/80 leading-relaxed border-l-2 border-alert pl-3">
               <button
                 type="button"
                 onClick={() => onSelect(alert.name)}
-                className="text-[#ff0080] font-bold hover:underline mb-1"
+                className="text-alert font-bold hover:underline mb-1"
                 aria-label={t('alerts.showHistory', { name: alert.name })}
               >
                 ▲ {alert.name}
               </button>
               {alert.kind === 'cap' ? <CapLine trend={alert} /> : <CreepLine trend={alert} />}
-              <p className="text-[#00ff9d]/50 mt-1">
+              <p className="text-accent/50 mt-1">
                 {t('alerts.mute')}{' '}
                 {MUTE_MODES.map(({ mode, textKey, labelKey }, i) => (
                   <span key={mode}>
@@ -160,12 +160,12 @@ function TrendAlerts({ trends, capRuleApplies, snapshotCount, onSelect, sourceKe
           ))}
         </ul>
       ) : muted.length > 0 ? (
-        <p className="text-xs text-[#00ff9d]/80">{t('alerts.everyMuted')}</p>
+        <p className="text-xs text-accent/80">{t('alerts.everyMuted')}</p>
       ) : (
-        <p className="text-xs text-[#00ff9d]/80">{t('alerts.none')}</p>
+        <p className="text-xs text-accent/80">{t('alerts.none')}</p>
       )}
       {hasComparison && muted.length > 0 && (
-        <div className="mt-4 text-xs text-[#00ff9d]/80">
+        <div className="mt-4 text-xs text-accent/80">
           <p>
             {muted.length === 1 ? t('alerts.mutedOne', { count: muted.length }) : t('alerts.mutedMany', { count: muted.length })}{' '}
             <button type="button" onClick={() => setShowMuted(s => !s)} className={LINK_BUTTON} aria-expanded={showMuted}>
@@ -175,7 +175,7 @@ function TrendAlerts({ trends, capRuleApplies, snapshotCount, onSelect, sourceKe
           {showMuted && (
             <ul aria-label={t('alerts.mutedAria')} className="mt-2 space-y-1">
               {muted.map(alert => (
-                <li key={alertId(alert)} className="text-[#00ff9d]/60">
+                <li key={alertId(alert)} className="text-accent/60">
                   {t('alerts.mutedItem', {
                     name: alert.name,
                     what: alert.kind === 'cap' ? t('alerts.mutedShare') : t(`metric.${alert.metric}`),
@@ -191,16 +191,16 @@ function TrendAlerts({ trends, capRuleApplies, snapshotCount, onSelect, sourceKe
           )}
         </div>
       )}
-      <p className="text-[10px] text-[#00ff9d]/50 uppercase mt-4 leading-relaxed">
+      <p className="text-[10px] text-accent/50 uppercase mt-4 leading-relaxed">
         Rules: a line through the share of network cap over the last {CAP_WINDOW} measurements, alerting when it reaches {thresholds.capWarningPct}% within {CAP_HORIZON_COMMITS} commits; creep is a metric that rose in each of the last {CREEP_RISES} measurements and by {thresholds.creepTotalPct}% or more in total.
         {hasComparison && !capRuleApplies && ` The cap rule needs ${CAP_WINDOW} measurements with a network-cap figure, which no function has here.`}
       </p>
       {hasComparison && (
-        <p className="text-[10px] text-[#00ff9d]/50 uppercase mt-2 leading-relaxed">
+        <p className="text-[10px] text-accent/50 uppercase mt-2 leading-relaxed">
           {storable ? t('alerts.mutedStored') : t('alerts.mutedNotStored')}
         </p>
       )}
-      <a href={ALERT_GUIDE_URL} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-xs text-[#00ff9d] underline hover:text-white">
+      <a href={ALERT_GUIDE_URL} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-xs text-accent underline hover:text-ink">
         {t('alerts.guide')}
       </a>
     </section>

@@ -22,9 +22,9 @@ function HistoryRange({ data, range, onChange }: HistoryRangeProps) {
   const count = range.endIndex - range.startIndex + 1;
 
   return (
-    <section data-print="hide" className="p-6 border-b border-[#00ff9d]/20" aria-label={t('range.aria')}>
+    <section data-print="hide" className="p-6 border-b border-accent/20" aria-label={t('range.aria')}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-        <p className="text-xs text-[#00ff9d] uppercase" role="status" aria-label={t('range.visibleAria')}>
+        <p className="text-xs text-accent uppercase" role="status" aria-label={t('range.visibleAria')}>
           {whole
             ? t('range.all', { count: data.length })
             : t('range.some', { count, total: data.length, from: data[range.startIndex].commit, to: data[range.endIndex].commit })}
@@ -45,8 +45,8 @@ function HistoryRange({ data, range, onChange }: HistoryRangeProps) {
             <Brush
               dataKey="commit"
               height={60}
-              stroke="#00ff9d"
-              fill="#030303"
+              stroke="var(--accent)"
+              fill="var(--surface)"
               travellerWidth={12}
               startIndex={range.startIndex}
               endIndex={range.endIndex}
@@ -55,13 +55,13 @@ function HistoryRange({ data, range, onChange }: HistoryRangeProps) {
               }}
             >
               <LineChart data={data}>
-                <Line type="step" dataKey="cpu_instructions" stroke="#00ff9d" strokeOpacity={0.5} dot={false} isAnimationActive={false} />
+                <Line type="step" dataKey="cpu_instructions" stroke="var(--accent)" strokeOpacity={0.5} dot={false} isAnimationActive={false} />
               </LineChart>
             </Brush>
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <p className="text-[10px] text-[#00ff9d]/60 uppercase mt-3">
+      <p className="text-[10px] text-accent/60 uppercase mt-3">
         {t('range.note')}
       </p>
     </section>

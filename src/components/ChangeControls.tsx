@@ -24,7 +24,7 @@ function ChangeControls({ mode, onModeChange, base, onBaseChange, commits }: Cha
   return (
     <div className="px-6 pt-6 flex flex-col md:flex-row md:items-end gap-4 text-xs">
       <div role="group" aria-label={t('change.aria')} className="flex items-center gap-2 flex-wrap">
-        <span className="text-[#00ff9d] font-bold uppercase tracking-widest">{t('change.changes')}</span>
+        <span className="text-accent font-bold uppercase tracking-widest">{t('change.changes')}</span>
         {CHANGE_MODES.map(m => (
           <button
             key={m.value}
@@ -37,7 +37,7 @@ function ChangeControls({ mode, onModeChange, base, onBaseChange, commits }: Cha
           </button>
         ))}
       </div>
-      <label className="text-[#00ff9d] font-bold uppercase tracking-widest">
+      <label className="text-accent font-bold uppercase tracking-widest">
         {t('change.comparedWith')}
         <select
           className="glass-input px-3 py-2 ml-2 normal-case font-normal"

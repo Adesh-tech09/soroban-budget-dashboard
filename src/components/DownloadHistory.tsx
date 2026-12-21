@@ -31,8 +31,8 @@ function DownloadHistory({ history, source, selection }: DownloadHistoryProps) {
     saveFile(historyFileName(source, part !== undefined, new Date()), historyFileText(history, !source, part));
 
   return (
-    <div role="group" aria-label={t('download.aria')} className="px-6 py-4 border-b border-[#00ff9d]/20 flex flex-wrap items-center gap-3 text-xs">
-      <span className="text-[#00ff9d] font-bold uppercase tracking-widest flex items-center gap-2">
+    <div role="group" aria-label={t('download.aria')} className="px-6 py-4 border-b border-accent/20 flex flex-wrap items-center gap-3 text-xs">
+      <span className="text-accent font-bold uppercase tracking-widest flex items-center gap-2">
         <Download className="w-4 h-4" />
         {t('download.label')}
       </span>
@@ -45,7 +45,7 @@ function DownloadHistory({ history, source, selection }: DownloadHistoryProps) {
       >
         {t('download.shown')}
       </button>
-      <p className="w-full text-[10px] text-[#00ff9d]/60 uppercase">
+      <p className="w-full text-[10px] text-accent/60 uppercase">
         {whole ? t('download.wholeNote') : t('download.shownNote', {
           count,
           total,

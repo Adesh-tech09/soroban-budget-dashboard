@@ -20,7 +20,7 @@ const groupButton = (active: boolean) =>
 export function NumberControls({ settings, onChange }: { settings: NumberSettings; onChange: (change: Partial<NumberSettings>) => void }) {
   const { t } = useI18n();
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[#00ff9d]/70 uppercase tracking-widest font-mono mb-4">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-accent/70 uppercase tracking-widest font-mono mb-4">
       <span className="flex items-center gap-1">
         <Hash className="w-3 h-3" aria-hidden /> {t('numbers.label')}
       </span>
@@ -40,7 +40,7 @@ export function NumberControls({ settings, onChange }: { settings: NumberSetting
           {t('numbers.kib')}
         </button>
       </div>
-      <span className="normal-case tracking-normal text-[#00ff9d]/50">{t('numbers.exactNote')}</span>
+      <span className="normal-case tracking-normal text-accent/50">{t('numbers.exactNote')}</span>
     </div>
   );
 }

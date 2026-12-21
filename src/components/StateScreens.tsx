@@ -14,11 +14,11 @@ export function LoadingScreen({ progress }: { progress?: LoadProgress | null }) 
   }, []);
   const percent = progress?.total ? Math.min(100, Math.round((progress.received / progress.total) * 100)) : null;
   return (
-    <div className="glass-panel flex flex-col items-center justify-center h-80 text-[#00ff9d]">
-      <RefreshCw className="w-10 h-10 animate-spin mb-6 text-[#00ff9d]" />
+    <div className="glass-panel flex flex-col items-center justify-center h-80 text-accent">
+      <RefreshCw className="w-10 h-10 animate-spin mb-6 text-accent" />
       <p className="text-sm tracking-widest uppercase animate-pulse">Loading the data...</p>
       {showProgress && (
-        <div role="status" aria-label="Loading progress" className="w-64 mt-4 text-center text-[10px] uppercase text-[#00ff9d]/80">
+        <div role="status" aria-label="Loading progress" className="w-64 mt-4 text-center text-[10px] uppercase text-accent/80">
           {progress ? (
             <>
               <progress
@@ -84,11 +84,11 @@ export function RateLimitedScreen({ error, source, onRetry, onSample }: { error:
   }, [retryAt]);
 
   return (
-    <div ref={ref} tabIndex={-1} role="alert" className="glass-panel p-12 text-center text-[#00ff9d] outline-none">
+    <div className="glass-panel p-12 text-center text-accent">
       <Clock className="w-12 h-12 mx-auto mb-4 opacity-60" />
       <h2 className="text-xl font-bold mb-2 tracking-widest uppercase">{t('app.tooManyRequests')}</h2>
-      <p className="text-sm text-[#00ff9d]/80">{error.message}</p>
-      <p className="text-sm text-[#00ff9d]/80 mt-2">
+      <p className="text-sm text-accent/80">{error.message}</p>
+      <p className="text-sm text-accent/80 mt-2">
         {error.retryAt ? <>{t('app.tryAgainAfter')} <Time value={error.retryAt} />.</> : t('app.tryAgainLater')}
       </p>
       {remaining !== null && remaining > 0 && (
@@ -128,13 +128,10 @@ export function ErrorScreen({ error, source, onRetry, onSample }: { error: Error
   }, []);
 
   return (
-    <div ref={ref} tabIndex={-1} role="alert" className="bg-[#ff0080]/10 border border-[#ff0080] p-8 text-center text-[#ff0080] backdrop-blur-xl shadow-[0_0_30px_rgba(255,0,128,0.2)] outline-none">
-      <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-[#ff0080] animate-pulse" />
+    <div className="bg-alert/10 border border-alert p-8 text-center text-alert backdrop-blur-xl shadow-[0_0_30px_color-mix(in srgb, var(--alert) 20%, transparent)]">
+      <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-alert animate-pulse" />
       <h2 className="text-xl font-bold mb-2 tracking-widest uppercase">{t('app.loadErrorTitle')}</h2>
-      <p className="text-[#ff0080]/80 text-sm break-words">{error.message}</p>
-      {notFound && <p className="text-xs text-[#ffd400] mt-3">{t('app.privateRepoNote')}</p>}
-      {source && <p className="text-[10px] text-[#ff0080]/70 mt-3 break-all">{t('app.failedAddress')} <span className="normal-case">{shortSource(source)}</span></p>}
-      <ScreenButtons onRetry={onRetry} onSample={onSample} />
+      <p className="text-alert/80 text-sm">{error.message}</p>
     </div>
   );
 }
@@ -142,9 +139,9 @@ export function ErrorScreen({ error, source, onRetry, onSample }: { error: Error
 export function EmptyScreen({ onSetup, onSample }: { onSetup?: () => void; onSample?: () => void }) {
   const { t } = useI18n();
   return (
-    <div className="glass-panel p-12 text-center text-[#00ff9d]/50">
+    <div className="glass-panel p-12 text-center text-accent/50">
       <Settings className="w-12 h-12 mx-auto mb-4 opacity-40" />
-      <h2 className="text-xl font-bold text-[#00ff9d] mb-2 tracking-widest uppercase">{t('app.emptyTitle')}</h2>
+      <h2 className="text-xl font-bold text-accent mb-2 tracking-widest uppercase">{t('app.emptyTitle')}</h2>
       <p className="text-sm">{t('app.emptyBody')}</p>
       <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
         {onSetup && (

@@ -9,7 +9,7 @@ function RefreshFailed({ refresh }: { refresh: Extract<RefreshState, { status: '
   const { t, language } = useI18n();
   const { error, failedAt, loadedAt } = refresh;
   return (
-    <div role="alert" aria-label={t('refresh.failedAria')} className="sticky top-2 z-20 border border-[#ff0080] bg-[#1a0510] p-4 flex items-start gap-4 text-xs text-[#ff0080] leading-relaxed">
+    <div role="alert" aria-label={t('refresh.failedAria')} className="sticky top-2 z-20 border border-alert bg-surface p-4 flex items-start gap-4 text-xs text-alert leading-relaxed">
       <AlertTriangle className="w-5 h-5 shrink-0" />
       <div className="min-w-0 break-words">
         <h2 className="font-bold tracking-widest uppercase mb-1">{t('refresh.failed', { time: failedAt.toLocaleTimeString(language) })}</h2>
@@ -17,7 +17,7 @@ function RefreshFailed({ refresh }: { refresh: Extract<RefreshState, { status: '
           {error.message}
           {error instanceof RateLimitError && error.retryAt && ` ${t('refresh.tryAgainAfter', { time: error.retryAt.toLocaleString(language) })}`}
         </p>
-        <p className="text-[#00ff9d]">{t('refresh.stillData', { time: loadedAt.toLocaleString(language) })}</p>
+        <p className="text-accent">{t('refresh.stillData', { time: loadedAt.toLocaleString(language) })}</p>
       </div>
     </div>
   );

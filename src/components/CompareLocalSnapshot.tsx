@@ -71,35 +71,35 @@ function CompareLocalSnapshot({ history }: CompareLocalSnapshotProps) {
   }, [history, active]);
 
   return (
-    <section className="p-6 bg-black/40 border border-[#00ff9d]/20" aria-label="Compare local snapshot">
-      <h3 className="text-sm font-bold text-[#00ff9d] uppercase tracking-widest mb-1">Compare local snapshot</h3>
-      <p className="text-[10px] text-[#00ff9d]/50 uppercase mb-4">
+    <section className="p-6 bg-surface/40 border border-accent/20" aria-label="Compare local snapshot">
+      <h3 className="text-sm font-bold text-accent uppercase tracking-widest mb-1">Compare local snapshot</h3>
+      <p className="text-[10px] text-accent/50 uppercase mb-4">
         Add a snapshot from core's --output-json to compare it with the latest history snapshot. The file stays in this browser: nothing is uploaded.
       </p>
 
       {!history && (
-        <p role="note" className="text-xs text-[#ffd400] mb-3">Load a history first.</p>
+        <p role="note" className="text-xs text-s4 mb-3">Load a history first.</p>
       )}
-      <label htmlFor="local-snapshot-file" className="block text-[10px] text-[#00ff9d] uppercase tracking-widest mb-1">Local snapshot file (JSON, from --output-json)</label>
+      <label htmlFor="local-snapshot-file" className="block text-[10px] text-accent uppercase tracking-widest mb-1">Local snapshot file (JSON, from --output-json)</label>
       <input
         id="local-snapshot-file"
         type="file"
         accept=".json,application/json"
         onChange={add}
-        className="glass-input text-[#00ff9d] text-xs p-2 w-full outline-none font-mono"
+        className="glass-input text-accent text-xs p-2 w-full outline-none font-mono"
       />
 
       {error && (
-        <p role="alert" className="mt-4 text-xs text-[#ff0080] border-l-2 border-[#ff0080] pl-3 py-1">{error}</p>
+        <p role="alert" className="mt-4 text-xs text-alert border-l-2 border-alert pl-3 py-1">{error}</p>
       )}
 
       {entries.length > 0 && (
         <>
           <ul aria-label="Local snapshots" className="mt-4 space-y-2">
             {entries.map(entry => (
-              <li key={entry.id} className="flex flex-wrap items-center gap-2 border border-[#ff0080]/40 bg-[#ff0080]/5 p-2 text-xs">
-                <span className="text-[10px] font-bold tracking-widest text-[#ff0080] border border-[#ff0080] px-1">LOCAL</span>
-                <span className="text-[#00ff9d] break-all">{entry.name} · commit {shortCommit(entry.snapshot.commit_sha) || 'not recorded'}</span>
+              <li key={entry.id} className="flex flex-wrap items-center gap-2 border border-alert/40 bg-alert/5 p-2 text-xs">
+                <span className="text-[10px] font-bold tracking-widest text-alert border border-alert px-1">LOCAL</span>
+                <span className="text-accent break-all">{entry.name} · commit {shortCommit(entry.snapshot.commit_sha) || 'not recorded'}</span>
                 <button
                   type="button"
                   onClick={() => remove(entry.id)}
@@ -112,13 +112,13 @@ function CompareLocalSnapshot({ history }: CompareLocalSnapshotProps) {
             ))}
           </ul>
 
-          <label className="flex flex-wrap items-center gap-2 mt-4 text-[10px] text-[#00ff9d] uppercase tracking-widest">
+          <label className="flex flex-wrap items-center gap-2 mt-4 text-[10px] text-accent uppercase tracking-widest">
             Local preview
             <select
               value={active?.id ?? ''}
               onChange={event => setActiveId(event.target.value)}
               aria-label="Local snapshot preview"
-              className="glass-input text-[#00ff9d] text-xs p-2 font-mono normal-case tracking-normal"
+              className="glass-input text-accent text-xs p-2 font-mono normal-case tracking-normal"
             >
               {entries.map(entry => (
                 <option key={entry.id} value={entry.id}>
@@ -129,18 +129,18 @@ function CompareLocalSnapshot({ history }: CompareLocalSnapshotProps) {
           </label>
 
           {comparisons.length === 0 ? (
-            <p className="text-xs text-[#00ff9d]/70 mt-4">The local snapshot has no functions to compare.</p>
+            <p className="text-xs text-accent/70 mt-4">The local snapshot has no functions to compare.</p>
           ) : (
             <div className="overflow-x-auto mt-4">
               <table className="w-full border-collapse font-mono">
                 <caption className="sr-only">Per-function changes from the latest history snapshot to the local snapshot</caption>
                 <thead>
-                  <tr className="border-b border-[#00ff9d]/20">
-                    <th scope="col" className="px-3 py-2 text-[10px] text-[#00ff9d]/60 uppercase tracking-widest font-normal text-left">Function</th>
-                    <th scope="col" className="px-3 py-2 text-[10px] text-[#00ff9d]/60 uppercase tracking-widest font-normal text-left">Metric</th>
-                    <th scope="col" className="px-3 py-2 text-[10px] text-[#00ff9d]/60 uppercase tracking-widest font-normal text-right">History latest</th>
-                    <th scope="col" className="px-3 py-2 text-[10px] text-[#ff0080] uppercase tracking-widest font-normal text-right">Local snapshot <span className="border border-[#ff0080] px-1 ml-1">LOCAL</span></th>
-                    <th scope="col" className="px-3 py-2 text-[10px] text-[#00ff9d]/60 uppercase tracking-widest font-normal text-right">Local vs history</th>
+                  <tr className="border-b border-accent/20">
+                    <th scope="col" className="px-3 py-2 text-[10px] text-accent/60 uppercase tracking-widest font-normal text-left">Function</th>
+                    <th scope="col" className="px-3 py-2 text-[10px] text-accent/60 uppercase tracking-widest font-normal text-left">Metric</th>
+                    <th scope="col" className="px-3 py-2 text-[10px] text-accent/60 uppercase tracking-widest font-normal text-right">History latest</th>
+                    <th scope="col" className="px-3 py-2 text-[10px] text-alert uppercase tracking-widest font-normal text-right">Local snapshot <span className="border border-alert px-1 ml-1">LOCAL</span></th>
+                    <th scope="col" className="px-3 py-2 text-[10px] text-accent/60 uppercase tracking-widest font-normal text-right">Local vs history</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -150,13 +150,13 @@ function CompareLocalSnapshot({ history }: CompareLocalSnapshotProps) {
                     const change = row.change[key];
                     const text = change === null ? 'not reported' : formatChange(key, { delta: change, pct: row.changePct[key], base: row.base[key] }, 'both');
                     return (
-                      <tr key={`${name}\u0000${key}`} className="border-b border-[#00ff9d]/10">
+                      <tr key={`${name}\u0000${key}`} className="border-b border-accent/10">
                         {key === METRIC_KEYS[0] && (
-                          <th scope="rowgroup" rowSpan={METRIC_KEYS.length} className="px-3 py-2 text-xs align-top text-[#00ff9d] font-bold text-left">{name}</th>
+                          <th scope="rowgroup" rowSpan={METRIC_KEYS.length} className="px-3 py-2 text-xs align-top text-accent font-bold text-left">{name}</th>
                         )}
-                        <th scope="row" className="px-3 py-2 text-xs font-normal text-[#00ff9d]/70 text-left">{key.replace(/_/g, ' ')}</th>
+                        <th scope="row" className="px-3 py-2 text-xs font-normal text-accent/70 text-left">{key.replace(/_/g, ' ')}</th>
                         <td className="px-3 py-2 text-xs text-right tabular-nums">{formatValue(before)}</td>
-                        <td className="px-3 py-2 text-xs text-right tabular-nums text-[#ff0080]">{formatValue(after)}</td>
+                        <td className="px-3 py-2 text-xs text-right tabular-nums text-alert">{formatValue(after)}</td>
                         <td className="px-3 py-2 text-xs text-right tabular-nums">{text ?? 'not reported'}</td>
                       </tr>
                     );

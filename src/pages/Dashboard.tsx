@@ -79,7 +79,7 @@ import type { AxisMode, AxisModes } from '../axis';
 import { networkView } from '../networks';
 import type { TooltipChanges } from '../tooltipChange';
 
-const MEMORY_SERIES: MetricSeries[] = [{ key: MEMORY_KEY, name: 'MEMORY_BYTES', color: '#00b3ff' }];
+const MEMORY_SERIES: MetricSeries[] = [{ key: MEMORY_KEY, name: 'MEMORY_BYTES', color: 'var(--s3)' }];
 
 // Comparing functions, or splitting the total by function, gives each metric its own chart.
 const COMPARE_METRICS: { key: MetricKey; title: string; unit: string }[] = [
@@ -90,7 +90,7 @@ const COMPARE_METRICS: { key: MetricKey; title: string; unit: string }[] = [
   { key: 'write_entries', title: 'Read-write footprint entries', unit: 'unit.entries' },
 ];
 // One color and one dash pattern per compared function (MAX_COMPARED of each), so lines differ without color.
-const COMPARE_COLORS = ['#00ff9d', '#ff0080', '#00b3ff', '#ffd400', '#b266ff'];
+const COMPARE_COLORS = ['var(--accent)', 'var(--alert)', 'var(--s3)', 'var(--s4)', 'var(--s5)'];
 const COMPARE_DASHES = [undefined, '8 4', '2 3', '12 3 2 3', '1 6'];
 // Each chart keeps its own axis choice. The total CPU chart and the comparison's share one.
 const TOTAL_CHART_IDS = ['cpu_instructions', 'bytes', 'entries'];
@@ -418,14 +418,14 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
     ? toChartPoints([snapshots[pinnedIndex]], selectedFunction)[0]
     : null;
   // Built with the current language so chart legends and tooltips follow it.
-  const cpuSeries = useMemo<MetricSeries[]>(() => [{ key: 'cpu_instructions', name: t('metric.cpu_instructions'), color: '#00ff9d' }], [t]);
+  const cpuSeries = useMemo<MetricSeries[]>(() => [{ key: 'cpu_instructions', name: t('metric.cpu_instructions'), color: 'var(--accent)' }], [t]);
   const bytesSeries = useMemo<MetricSeries[]>(() => [
-    { key: 'read_bytes', name: t('metric.read_bytes'), color: '#00ff9d' },
-    { key: 'write_bytes', name: t('metric.write_bytes'), color: '#ff0080', dash: '6 4' },
+    { key: 'read_bytes', name: t('metric.read_bytes'), color: 'var(--accent)' },
+    { key: 'write_bytes', name: t('metric.write_bytes'), color: 'var(--alert)', dash: '6 4' },
   ], [t]);
   const entriesSeries = useMemo<MetricSeries[]>(() => [
-    { key: 'read_entries', name: t('metric.read_entries'), color: '#00ff9d' },
-    { key: 'write_entries', name: t('metric.write_entries'), color: '#ff0080', dash: '6 4' },
+    { key: 'read_entries', name: t('metric.read_entries'), color: 'var(--accent)' },
+    { key: 'write_entries', name: t('metric.write_entries'), color: 'var(--alert)', dash: '6 4' },
   ], [t]);
 
   const onSelect = useCallback((name: string) => onSelectionChange(name === 'all' ? [] : [name]), [onSelectionChange]);
@@ -466,11 +466,11 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
       <PrintSummary source={source} latestSnapshot={snapshots[snapshots.length - 1]} />
 
       {invented && (
-        <div role="note" aria-label={invented === 'sample' ? t('dashboard.sampleData') : t('dashboard.generatedData')} className="glass-panel p-6 mb-8 border border-[#ff0080] bg-[#ff0080]/5 flex items-start gap-4">
-          <FlaskConical className="w-6 h-6 text-[#ff0080] shrink-0" />
+        <div role="note" aria-label={invented === 'sample' ? t('dashboard.sampleData') : t('dashboard.generatedData')} className="glass-panel p-6 mb-8 border border-alert bg-alert/5 flex items-start gap-4">
+          <FlaskConical className="w-6 h-6 text-alert shrink-0" />
           <div>
-            <h2 className="text-sm font-bold text-[#ff0080] tracking-widest uppercase mb-1">{invented === 'sample' ? t('dashboard.sampleData') : t('dashboard.generatedData')}</h2>
-            <p className="text-xs text-[#00ff9d]/80 leading-relaxed">
+            <h2 className="text-sm font-bold text-alert tracking-widest uppercase mb-1">{invented === 'sample' ? t('dashboard.sampleData') : t('dashboard.generatedData')}</h2>
+            <p className="text-xs text-accent/80 leading-relaxed">
               {invented === 'sample' ? t('dashboard.sampleNote') : t('dashboard.generatedNote')}
             </p>
             {invented === 'sample' && (
@@ -485,13 +485,13 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
       {snapshots.length === 1 && <SingleSnapshotGuide snapshot={snapshots[0]} />}
 
       {source && (
-        <p role="status" aria-label="Loaded data source" className="text-[10px] text-[#00ff9d]/60 uppercase mb-4 break-all">
+        <p role="status" aria-label="Loaded data source" className="text-[10px] text-accent/60 uppercase mb-4 break-all">
           Loaded from <span className="normal-case">{safeSource(source)}</span>
         </p>
       )}
 
       {fetchInfo && (
-        <p role="status" aria-label={t('dashboard.fetchTime')} className="text-[10px] text-[#00ff9d]/60 uppercase mb-4 flex items-center gap-2">
+        <p role="status" aria-label={t('dashboard.fetchTime')} className="text-[10px] text-accent/60 uppercase mb-4 flex items-center gap-2">
           <Clock className="w-3 h-3 shrink-0" />
           <span>
             {t('dashboard.fetchedAt')} <Time value={fetchInfo.fetchedAt} />.
@@ -503,15 +503,15 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
       )}
 
       {order && (order.reordered || order.repeated.length > 0) && (
-        <div role="note" aria-label="Snapshot order" className="glass-panel p-4 mb-8 border border-[#ffd400]/40 bg-[#ffd400]/5">
-          <h2 className="text-sm font-bold text-[#ffd400] uppercase tracking-widest mb-1">Snapshot order</h2>
+        <div role="note" aria-label="Snapshot order" className="glass-panel p-4 mb-8 border border-s4/40 bg-s4/5">
+          <h2 className="text-sm font-bold text-s4 uppercase tracking-widest mb-1">Snapshot order</h2>
           {order.reordered && (
-            <p className="text-xs text-[#00ff9d]/80 leading-relaxed">
+            <p className="text-xs text-accent/80 leading-relaxed">
               The snapshots in this file were not in time order. They are shown oldest to newest by generated_at.
             </p>
           )}
           {order.repeated.length > 0 && (
-            <ul className="mt-2 space-y-1 text-xs text-[#00ff9d]/80 leading-relaxed">
+            <ul className="mt-2 space-y-1 text-xs text-accent/80 leading-relaxed">
               {order.repeated.map(item => (
                 <li key={item.commit}>
                   Commit {shortCommit(item.commit)} appears {item.dropped.length + 1} times. The {order.allTimes ? 'newest copy' : 'last copy in the file'} counts;{' '}
@@ -554,13 +554,13 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
 
       {/* Charts Section */}
       <div className="glass-panel overflow-hidden">
-        <div className="p-6 border-b border-[#00ff9d]/20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-[#00ff9d]/5">
+        <div className="p-6 border-b border-accent/20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-accent/5">
           <div>
-            <h2 className="text-lg font-bold text-[#00ff9d] flex items-center gap-2 uppercase tracking-widest">
+            <h2 className="text-lg font-bold text-accent flex items-center gap-2 uppercase tracking-widest">
               <Zap className="w-5 h-5" />
               {t('dashboard.resourceUse')}
             </h2>
-            <p className="text-[#00ff9d]/60 text-xs mt-2 uppercase">
+            <p className="text-accent/60 text-xs mt-2 uppercase">
               {selectedFunction === 'all'
                 ? `${t('dashboard.allFunctions')}${excluded.size > 0 && !stacked ? ` ${t('dashboard.included', { shown: allFunctions.length - excluded.size, total: allFunctions.length })}` : ''}`
                 : selectedFunction === null
@@ -568,13 +568,13 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
                   : <>{t('dashboard.function')} <span className="normal-case">{selectedFunction}</span></>}
             </p>
             {droppedSelection.length > 0 && (
-              <p role="status" className="text-[#ff0080] text-xs mt-2 uppercase">
+              <p role="status" className="text-alert text-xs mt-2 uppercase">
                 {droppedSelection.length === 1
                   ? t('dashboard.droppedOne', { name: droppedSelection[0], network: activeNetwork, result: selection.length === 0 ? t('dashboard.showingAll') : t('dashboard.leftOut') })
                   : t('dashboard.droppedMany', { names: droppedSelection.map(n => `"${n}"`).join(', '), network: activeNetwork, result: selection.length === 0 ? t('dashboard.showingAll') : t('dashboard.leftOut') })}
               </p>
             )}
-            <a href={CHART_GUIDE_URL} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-xs text-[#00ff9d] underline hover:text-white">
+            <a href={CHART_GUIDE_URL} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-xs text-accent underline hover:text-ink">
               {t('dashboard.howToRead')}
             </a>
           </div>
@@ -583,30 +583,30 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
           {networkGroups.length > 1 && (
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-3">
-                <label htmlFor="network-select" className="text-xs text-[#00ff9d] font-bold uppercase tracking-widest">{t('dashboard.network')}</label>
+                <label htmlFor="network-select" className="text-xs text-accent font-bold uppercase tracking-widest">{t('dashboard.network')}</label>
                 <div className="relative w-full sm:w-72">
                   <select
                     id="network-select"
                     value={activeNetwork}
                     onChange={(e) => onSelectNetwork(e.target.value)}
-                    className="glass-input text-[#00ff9d] text-xs block w-full p-2 pr-10 outline-none appearance-none cursor-pointer uppercase font-mono"
+                    className="glass-input text-accent text-xs block w-full p-2 pr-10 outline-none appearance-none cursor-pointer uppercase font-mono"
                   >
                     {networkGroups.map(g => {
                       const formatted = formatTime(g.lastGeneratedAt, timeSettings, now);
                       const lastTime = formatted.iso ? formatted.text : t('common.unknown');
                       const snapWord = g.count === 1 ? t('dashboard.snapshotOne') : t('dashboard.snapshotOther');
                       return (
-                        <option key={g.network} value={g.network} className="bg-[#030303]">
+                        <option key={g.network} value={g.network} className="bg-surface">
                           {t('dashboard.networkOption', { network: g.network, count: g.count, snapWord, last: lastTime })}
                         </option>
                       );
                     })}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-[#00ff9d] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-4 h-4 text-accent absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
               {omittedCount > 0 && (
-                <p className="text-[10px] text-[#00ff9d]/60 uppercase">
+                <p className="text-[10px] text-accent/60 uppercase">
                   {omittedCount === 1 ? t('dashboard.hiddenOne', { count: omittedCount }) : t('dashboard.hiddenMany', { count: omittedCount })}
                 </p>
               )}
@@ -615,7 +615,7 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
           <button
             type="button"
             onClick={downloadCsv}
-            className="glass-button px-3 py-2 text-xs whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00ff9d]"
+            className="glass-button px-3 py-2 text-xs whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             aria-label="Download CSV of the charted data"
           >
             Download CSV
@@ -638,14 +638,14 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
         </div>
 
         {allFunctions.length > 1 && (
-          <fieldset className="px-6 py-4 border-b border-[#00ff9d]/20 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+          <fieldset className="px-6 py-4 border-b border-accent/20 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
             <legend className="sr-only">{t('dashboard.compareFunctions')}</legend>
-            <span aria-hidden="true" className="text-[#00ff9d] font-bold uppercase tracking-widest">{t('dashboard.compareUpTo', { count: MAX_COMPARED })}</span>
+            <span aria-hidden="true" className="text-accent font-bold uppercase tracking-widest">{t('dashboard.compareUpTo', { count: MAX_COMPARED })}</span>
             {allFunctions.map(name => (
-              <label key={name} className="flex items-center gap-2 text-[#00ff9d]/80 cursor-pointer">
+              <label key={name} className="flex items-center gap-2 text-accent/80 cursor-pointer">
                 <input
                   type="checkbox"
-                  className="accent-[#00ff9d]"
+                  className="accent-accent"
                   checked={selection.includes(name)}
                   disabled={!selection.includes(name) && selection.length >= MAX_COMPARED}
                   onChange={() => toggleCompared(name)}
@@ -657,12 +657,12 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
         )}
 
         {selectedFunction === 'all' && (
-          <div className="px-6 py-4 border-b border-[#00ff9d]/20 flex flex-wrap items-center gap-3 text-xs">
-            <span data-print="hide" className="text-[#00ff9d] font-bold uppercase tracking-widest">{t('dashboard.view')}</span>
+          <div className="px-6 py-4 border-b border-accent/20 flex flex-wrap items-center gap-3 text-xs">
+            <span data-print="hide" className="text-accent font-bold uppercase tracking-widest">{t('dashboard.view')}</span>
             <button type="button" aria-pressed={!byFunction} onClick={() => setByFunction(false)} className={`glass-button px-3 py-1 ${byFunction ? 'opacity-60' : ''}`}>{t('dashboard.total')}</button>
             <button type="button" aria-pressed={byFunction} onClick={() => setByFunction(true)} className={`glass-button px-3 py-1 ${byFunction ? '' : 'opacity-60'}`}>{t('dashboard.byFunction')}</button>
             {byFunction && (
-              <p role="note" aria-label={t('dashboard.stackedLabel')} className="w-full text-[10px] text-[#00ff9d]/60 uppercase">
+              <p role="note" aria-label={t('dashboard.stackedLabel')} className="w-full text-[10px] text-accent/60 uppercase">
                 {t('dashboard.stackedNote')}
               </p>
             )}
@@ -670,19 +670,19 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
         )}
 
         {selectedFunction === 'all' && !byFunction && allFunctions.length > 1 && (
-          <details className="px-6 py-4 border-b border-[#00ff9d]/20 text-xs">
-            <summary className="cursor-pointer text-[#00ff9d] font-bold uppercase tracking-widest">
+          <details className="px-6 py-4 border-b border-accent/20 text-xs">
+            <summary className="cursor-pointer text-accent font-bold uppercase tracking-widest">
               {t('dashboard.functionsInTotal', { shown: allFunctions.length - excluded.size, total: allFunctions.length })}
             </summary>
-            <p className="mt-2 text-[10px] text-[#00ff9d]/60 uppercase">
+            <p className="mt-2 text-[10px] text-accent/60 uppercase">
               {t('dashboard.functionsInTotalNote')}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2" role="group" aria-label="Functions in the total">
               {allFunctions.map(name => (
-                <label key={name} className="flex items-center gap-2 text-[#00ff9d]/80 cursor-pointer">
+                <label key={name} className="flex items-center gap-2 text-accent/80 cursor-pointer">
                   <input
                     type="checkbox"
-                    className="accent-[#00ff9d]"
+                    className="accent-accent"
                     aria-label={t('dashboard.include', { name })}
                     checked={!excluded.has(name)}
                     disabled={!excluded.has(name) && allFunctions.length - excluded.size <= 1}
@@ -699,20 +699,20 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
         )}
 
         {stacked ? (
-          <p className="px-6 pt-6 text-[10px] text-[#00ff9d]/60 uppercase">
+          <p className="px-6 pt-6 text-[10px] text-accent/60 uppercase">
             {t('dashboard.byFunctionOnly')}{timeAxis ? t('dashboard.andAlwaysByCommit') : ''}.
           </p>
         ) : (
           <>
             <div data-print="hide" className="px-6 pt-6 flex flex-wrap items-center gap-3" role="group" aria-label={t('dashboard.chartValues')}>
-              <span className="text-xs text-[#00ff9d] font-bold uppercase tracking-widest">{t('dashboard.values')}</span>
+              <span className="text-xs text-accent font-bold uppercase tracking-widest">{t('dashboard.values')}</span>
               {[{ value: false, label: t('dashboard.absolute') }, { value: true, label: t('dashboard.pctChange') }].map(option => (
                 <button
                   key={String(option.value)}
                   type="button"
                   aria-pressed={relative === option.value}
                   onClick={() => onRelativeChange(option.value)}
-                  className={`glass-button px-3 py-2 text-xs uppercase ${relative === option.value ? 'bg-[#00ff9d]/20 underline' : 'opacity-70'}`}
+                  className={`glass-button px-3 py-2 text-xs uppercase ${relative === option.value ? 'bg-accent/20 underline' : 'opacity-70'}`}
                 >
                   {option.label}
                 </button>
@@ -721,7 +721,7 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
                 type="button"
                 aria-pressed={markers}
                 onClick={() => onMarkersChange(!markers)}
-                className={`glass-button px-3 py-2 text-xs uppercase ${markers ? 'bg-[#00ff9d]/20 underline' : 'opacity-70'}`}
+                className={`glass-button px-3 py-2 text-xs uppercase ${markers ? 'bg-accent/20 underline' : 'opacity-70'}`}
               >
                 {t('dashboard.regressionMarkers')}
               </button>
@@ -737,37 +737,37 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
               )}
               {!relative && (
                 <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
-                  <span className="text-xs text-[#00ff9d] font-bold uppercase tracking-widest">{t('dashboard.verticalAxisAll')}</span>
+                  <span className="text-xs text-accent font-bold uppercase tracking-widest">{t('dashboard.verticalAxisAll')}</span>
                   <AxisModeSwitch label={t('dashboard.verticalAxisAria')} value={sharedAxisMode} onChange={mode => onAxisModesChange(ALL_CHART_IDS, mode)} />
                 </div>
               )}
             </div>
             <div className="px-6 pt-4 flex items-center gap-3" role="group" aria-label={t('dashboard.horizontalAxis')}>
-              <span className="text-xs text-[#00ff9d] font-bold uppercase tracking-widest">{t('dashboard.axis')}</span>
+              <span className="text-xs text-accent font-bold uppercase tracking-widest">{t('dashboard.axis')}</span>
               {[{ value: false, label: t('dashboard.commits') }, { value: true, label: t('dashboard.time') }].map(option => (
                 <button
                   key={option.label}
                   type="button"
                   aria-pressed={timeAxis === option.value}
                   onClick={() => onTimeAxisChange(option.value)}
-                  className={`glass-button px-3 py-2 text-xs uppercase ${timeAxis === option.value ? 'bg-[#00ff9d]/20 underline' : 'opacity-70'}`}
+                  className={`glass-button px-3 py-2 text-xs uppercase ${timeAxis === option.value ? 'bg-accent/20 underline' : 'opacity-70'}`}
                 >
                   {option.label}
                 </button>
               ))}
             </div>
             {releaseStatus === 'failed' && (
-              <p role="alert" className="px-6 pt-2 text-[10px] text-[#ff0080] uppercase">
+              <p role="alert" className="px-6 pt-2 text-[10px] text-alert uppercase">
                 {releaseError} The charts are unchanged.
               </p>
             )}
             {releaseLines.length > 0 && (
-              <p role="status" aria-label="Release markers" className="px-6 pt-2 text-[10px] text-[#ffd400] uppercase break-words">
+              <p role="status" aria-label="Release markers" className="px-6 pt-2 text-[10px] text-s4 uppercase break-words">
                 Release tags on these charts: {releaseLines.map(r => `${r.names.join(', ')} (${r.commit})`).join('; ')}.
               </p>
             )}
             {timeAxis && timed.skipped > 0 && (
-              <p role="note" aria-label="Snapshots left out" className="px-6 pt-2 text-[10px] text-[#ff0080] uppercase">
+              <p role="note" aria-label="Snapshots left out" className="px-6 pt-2 text-[10px] text-alert uppercase">
                 {timed.snapshots.length === 0
                   ? visibleSnapshots.length === 1
                     ? t('dashboard.noValidTimeOne')
@@ -778,7 +778,7 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
               </p>
             )}
             {relative && (
-              <p className="px-6 pt-2 text-[10px] text-[#00ff9d]/60 uppercase">
+              <p className="px-6 pt-2 text-[10px] text-accent/60 uppercase">
                 {t('dashboard.relativeNote')}
               </p>
             )}
@@ -790,7 +790,7 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
         <DownloadHistory history={history} source={source} selection={{ functions: selection, ...visibleRange }} />
 
         <div ref={chartsRef} tabIndex={-1} role="group" aria-label={t('dashboard.chartsAria')} className="outline-none">
-        <p className="px-6 pt-4 text-[10px] text-[#00ff9d]/50 uppercase">
+        <p className="px-6 pt-4 text-[10px] text-accent/50 uppercase">
           {t('dashboard.pointAt')}
         </p>
         {selectedFunction === null ? (
@@ -880,7 +880,7 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
         )}
         {memoryChart && !stacked && (
           <ErrorBoundary level="section" sectionName={t('dashboard.memoryChart')} resetKey={history}>
-            <p className="px-6 pt-6 text-[10px] text-[#00ff9d]/60" role="note" aria-label={t('dashboard.aboutMemory')}>{t('dashboard.memoryNote')}</p>
+            <p className="px-6 pt-6 text-[10px] text-accent/60" role="note" aria-label={t('dashboard.aboutMemory')}>{t('dashboard.memoryNote')}</p>
             <MetricChart
               title={t('dashboard.memoryTitle')}
               unit={t('unit.bytes')}
@@ -1166,18 +1166,8 @@ function Dashboard() {
   };
 
   return (
-    <div
-      className="min-h-screen p-4 md:p-8 relative z-10 selection:bg-[#00ff9d] selection:text-black"
-      onDragOver={event => { event.preventDefault(); setDragging(true); }}
-      onDragLeave={event => { if (event.currentTarget === event.target) setDragging(false); }}
-      onDrop={onDrop}
-    >
-      {dragging && (
-        <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center bg-black/70 border-2 border-dashed border-[#00ff9d] text-[#00ff9d] text-sm uppercase tracking-widest">
-          {t('local.drop')}
-        </div>
-      )}
-      <Header onApplySource={applySource} recentSources={recentSources} onRemoveRecent={removeRecent} onClearRecent={clearRecent} onShowShortcuts={() => setHelpOpen(true)} refreshing={refresh?.status === 'refreshing'} onLocalFile={file => void openLocalFile(file)} />
+    <div className="min-h-screen p-4 md:p-8 relative z-10 selection:bg-accent selection:text-on-accent">
+      <Header onApplySource={applySource} recentSources={recentSources} onRemoveRecent={removeRecent} onClearRecent={clearRecent} onShowShortcuts={() => setHelpOpen(true)} refreshing={refresh?.status === 'refreshing'} />
       {helpOpen && <ShortcutsHelp enabled={shortcutsEnabled} onEnabledChange={changeShortcutsEnabled} onClose={() => setHelpOpen(false)} />}
 
       <TimeSettingsContext.Provider value={{ ...timeSettings, locale: language }}>

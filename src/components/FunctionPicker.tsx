@@ -161,7 +161,7 @@ function FunctionPicker({ summaries, selection, maxCompared, onToggle, onSelectA
 
   return (
     <div data-print="hide" className="flex items-start gap-3 w-full sm:w-auto">
-      <label htmlFor="function-picker" className="text-xs text-[#00ff9d] font-bold uppercase tracking-widest pt-3">
+      <label htmlFor="function-picker" className="text-xs text-accent font-bold uppercase tracking-widest pt-3">
         {t('picker.label')}
       </label>
       <div className="relative w-full sm:w-80">
@@ -187,10 +187,10 @@ function FunctionPicker({ summaries, selection, maxCompared, onToggle, onSelectA
             setOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          className="glass-input text-[#00ff9d] text-xs block w-full p-2 pr-10 outline-none font-mono"
+          className="glass-input text-accent text-xs block w-full p-2 pr-10 outline-none font-mono"
         />
-        <ChevronDown className="w-4 h-4 text-[#00ff9d] absolute right-3 top-3 pointer-events-none" aria-hidden="true" />
-        <p id={hintId} className="text-[10px] text-[#00ff9d]/50 mt-1">
+        <ChevronDown className="w-4 h-4 text-accent absolute right-3 top-3 pointer-events-none" aria-hidden="true" />
+        <p id={hintId} className="text-[10px] text-accent/50 mt-1">
           {t('picker.hint', { max: maxCompared })}
         </p>
         {open && (
@@ -198,10 +198,10 @@ function FunctionPicker({ summaries, selection, maxCompared, onToggle, onSelectA
             id={listboxId}
             role="listbox"
             aria-label={t('picker.functions')}
-            className="absolute left-0 right-0 top-full z-50 mt-1 max-h-80 overflow-y-auto border border-[#00ff9d]/40 bg-[#030303] shadow-[0_0_20px_rgba(0,255,157,0.25)]"
+            className="absolute left-0 right-0 top-full z-50 mt-1 max-h-80 overflow-y-auto border border-accent/40 bg-surface shadow-[0_0_20px_color-mix(in srgb, var(--accent) 25%, transparent)]"
           >
             {options.length === 0 ? (
-              <li role="option" aria-selected={false} aria-disabled={true} className="px-3 py-2 text-xs text-[#00ff9d]/60">
+              <li role="option" aria-selected={false} aria-disabled={true} className="px-3 py-2 text-xs text-accent/60">
                 {t('picker.noMatch')}
               </li>
             ) : (
@@ -225,8 +225,8 @@ function FunctionPicker({ summaries, selection, maxCompared, onToggle, onSelectA
                       }}
                       onMouseEnter={() => setActiveIndex(index)}
                       className={`flex items-center justify-between gap-3 px-3 py-2 text-xs ${
-                        disabled ? 'cursor-not-allowed text-[#00ff9d]/40' : 'cursor-pointer'
-                      } ${active && !disabled ? 'bg-[#00ff9d]/20 text-white' : disabled ? '' : 'text-[#00ff9d]'}`}
+                        disabled ? 'cursor-not-allowed text-accent/40' : 'cursor-pointer'
+                      } ${active && !disabled ? 'bg-accent/20 text-ink' : disabled ? '' : 'text-accent'}`}
                     >
                       <span className="break-all">{option.label}</span>
                       {selected && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
@@ -236,7 +236,7 @@ function FunctionPicker({ summaries, selection, maxCompared, onToggle, onSelectA
                 if (!section.label) return renderedOptions;
                 return (
                   <li key={section.label} role="group" aria-label={section.label}>
-                    <div className="px-3 pb-1 pt-3 text-[10px] font-bold uppercase tracking-widest text-[#00ff9d]/50" aria-hidden="true">
+                    <div className="px-3 pb-1 pt-3 text-[10px] font-bold uppercase tracking-widest text-accent/50" aria-hidden="true">
                       {section.label}
                     </div>
                     <ul>{renderedOptions}</ul>

@@ -88,7 +88,7 @@ function SourceForm({ onApply, recentSources, onRemoveRecent, onClearRecent, ref
           aria-autocomplete="list"
           aria-activedescendant={recentListOpen && activeRecent >= 0 ? `recent-source-${activeRecent}` : undefined}
           autoComplete="off"
-          className="bg-transparent px-4 py-3 outline-none text-xs w-full text-[#00ff9d] placeholder:text-[#00ff9d]/30 font-mono"
+          className="bg-transparent px-4 py-3 outline-none text-xs w-full text-accent placeholder:text-accent/30 font-mono"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           onFocus={() => {
@@ -105,7 +105,7 @@ function SourceForm({ onApply, recentSources, onRemoveRecent, onClearRecent, ref
         />
         <button
           onClick={() => onApply(url)}
-          className="glass-button px-4 py-3 flex items-center justify-center font-medium border-l border-[#00ff9d]/40"
+          className="glass-button px-4 py-3 flex items-center justify-center font-medium border-l border-accent/40"
           aria-label={t('source.refresh')}
         >
           <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
@@ -134,13 +134,13 @@ function SourceForm({ onApply, recentSources, onRemoveRecent, onClearRecent, ref
         }}
       />
       {/* Out of the flow, so the page does not move when a refresh starts or ends. */}
-      <p role="status" aria-label={t('source.refreshStatus')} className="absolute right-0 top-full mt-1 text-[10px] uppercase text-[#00ff9d]/70">
+      <p role="status" aria-label={t('source.refreshStatus')} className="absolute right-0 top-full mt-1 text-[10px] uppercase text-accent/70">
         {refreshing && t('source.refreshing')}
       </p>
       {recentListOpen && (
-        <div className="absolute left-0 right-0 mt-2 z-50 border border-[#00ff9d]/40 p-2 font-mono shadow-[0_0_20px_rgba(0,255,157,0.15)]" style={{ backgroundColor: '#030303' }}>
+        <div className="absolute left-0 right-0 mt-2 z-50 border border-accent/40 p-2 font-mono shadow-[0_0_20px_color-mix(in srgb, var(--accent) 15%, transparent)]" style={{ backgroundColor: 'var(--surface)' }}>
           <div className="flex items-center justify-between gap-2 px-2 py-1">
-            <p id="recent-sources-heading" className="text-[10px] uppercase tracking-widest text-[#00ff9d]/70">{t('source.recent')}</p>
+            <p id="recent-sources-heading" className="text-[10px] uppercase tracking-widest text-accent/70">{t('source.recent')}</p>
             <button
               type="button"
               onClick={() => {
@@ -148,7 +148,7 @@ function SourceForm({ onApply, recentSources, onRemoveRecent, onClearRecent, ref
                 closeRecent();
               }}
               onMouseDown={(event) => event.preventDefault()}
-              className="text-[10px] uppercase tracking-widest text-[#ff0080] hover:underline"
+              className="text-[10px] uppercase tracking-widest text-alert hover:underline"
             >
               {t('source.clearAll')}
             </button>
@@ -161,7 +161,7 @@ function SourceForm({ onApply, recentSources, onRemoveRecent, onClearRecent, ref
             className="mt-1 max-h-64 overflow-y-auto"
           >
             {recentSources.map((item, index) => (
-              <li key={item} role="presentation" className={`flex items-center gap-1 ${index === activeRecent ? 'bg-[#00ff9d]/15' : ''}`}>
+              <li key={item} role="presentation" className={`flex items-center gap-1 ${index === activeRecent ? 'bg-accent/15' : ''}`}>
                 <button
                   type="button"
                   id={`recent-source-${index}`}
@@ -170,7 +170,7 @@ function SourceForm({ onApply, recentSources, onRemoveRecent, onClearRecent, ref
                   onClick={() => selectRecentSource(item)}
                   onMouseDown={(event) => event.preventDefault()}
                   title={item}
-                  className="min-w-0 flex-1 truncate text-left px-2 py-2 text-xs text-[#00ff9d] hover:text-white"
+                  className="min-w-0 flex-1 truncate text-left px-2 py-2 text-xs text-accent hover:text-ink"
                 >
                   {item}
                 </button>
@@ -182,14 +182,14 @@ function SourceForm({ onApply, recentSources, onRemoveRecent, onClearRecent, ref
                     setActiveRecent(-1);
                   }}
                   onMouseDown={(event) => event.preventDefault()}
-                  className="shrink-0 p-2 text-[#00ff9d]/60 hover:text-[#ff0080]"
+                  className="shrink-0 p-2 text-accent/60 hover:text-alert"
                 >
                   <X className="w-3 h-3" />
                 </button>
               </li>
             ))}
           </ul>
-          <p id="recent-sources-note" className="text-[10px] text-[#00ff9d]/50 px-2 pt-2 border-t border-[#00ff9d]/10 leading-relaxed">
+          <p id="recent-sources-note" className="text-[10px] text-accent/50 px-2 pt-2 border-t border-accent/10 leading-relaxed">
             {t('source.note')}
           </p>
         </div>

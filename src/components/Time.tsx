@@ -62,7 +62,7 @@ export function Time({ value, relative = true }: TimeProps) {
 }
 
 const groupButton = (active: boolean) =>
-  `glass-button px-2 py-1 text-[10px] uppercase tracking-widest ${active ? '' : 'opacity-60'}`;
+  `glass-button px-2 py-1 text-[10px] uppercase tracking-widest ${active ? '' : 'opacity-(--quiet)'}`;
 
 // The switch between the reader's zone and UTC, and between a readable and a sortable form.
 export function TimeControls({ settings, onChange }: { settings: TimeSettings; onChange: (change: Partial<TimeSettings>) => void }) {
@@ -76,7 +76,7 @@ export function TimeControls({ settings, onChange }: { settings: TimeSettings; o
     { value: 'sortable', label: t('times.sortable'), title: t('times.sortableTitle') },
   ];
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[#00ff9d]/70 uppercase tracking-widest font-mono">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-soft uppercase tracking-widest font-mono">
       <span className="flex items-center gap-1">
         <Globe className="w-3 h-3" aria-hidden /> {t('times.label')}
       </span>
