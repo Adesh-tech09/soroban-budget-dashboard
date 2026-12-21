@@ -11,9 +11,10 @@ interface HeaderProps {
   onClearRecent: () => void;
   onShowShortcuts: () => void;
   refreshing: boolean;
+  onLocalFile: (file: File) => void;
 }
 
-function Header({ onApplySource, recentSources, onRemoveRecent, onClearRecent, onShowShortcuts, refreshing }: HeaderProps) {
+function Header({ onApplySource, recentSources, onRemoveRecent, onClearRecent, onShowShortcuts, refreshing, onLocalFile }: HeaderProps) {
   const { t, language, setLanguage } = useI18n();
   return (
     <header className="mb-10 flex flex-col md:flex-row items-start md:items-center justify-between pb-6 gap-6 glass-panel p-6 relative">
@@ -64,7 +65,7 @@ function Header({ onApplySource, recentSources, onRemoveRecent, onClearRecent, o
           {t('nav.shortcuts')}
         </button>
 
-        <SourceForm onApply={onApplySource} recentSources={recentSources} onRemoveRecent={onRemoveRecent} onClearRecent={onClearRecent} refreshing={refreshing} />
+        <SourceForm onApply={onApplySource} recentSources={recentSources} onRemoveRecent={onRemoveRecent} onClearRecent={onClearRecent} refreshing={refreshing} onLocalFile={onLocalFile} />
       </div>
     </header>
   );

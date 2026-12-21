@@ -1,7 +1,8 @@
 import { useState, useMemo, useCallback, useContext, useRef } from 'react';
+import type { DragEvent } from 'react';
 import { ArrowLeft, ChevronDown, Zap, Clock, FlaskConical, ScanSearch } from 'lucide-react';
 import type { GithubTag, SnapshotHistory } from '../api';
-import { fetchGithubTags, githubRepoFromUrl, resolveDataSource } from '../api';
+import { fetchGithubTags, githubRepoFromUrl, parseHistoryText, resolveDataSource, MAX_HISTORY_BYTES, MAX_HISTORY_LABEL } from '../api';
 import { comparisonRows, functionHistory, functionKey, functionSummaries, detectRegressions, regressionOffenders, seriesChanges, hasUsableMemory, largestRegression, METRIC_LABELS, MAX_COMPARED, MEMORY_KEY, memoryRows, METRIC_KEYS, metricValue, snapshotDetail, toChartPoints, toRelativePoints, withRegressionMarks } from '../metrics';
 import type { ChartPoint, MetricKey, SeriesRow } from '../metrics';
 import { buildChartCsv, chartCsvFilename, CSV_METRIC_COLUMNS, CSV_METRIC_UNITS, triggerDownload } from '../export';
@@ -22,6 +23,8 @@ import { FunctionHistoryTable, FunctionsTable, SnapshotDetails } from '../compon
 import HeatMap from '../components/HeatMap';
 import { sortByTime } from '../timeAxis';
 import { EmptyScreen, ErrorScreen, LoadingScreen, RateLimitedScreen } from '../components/StateScreens';
+import SetupGuide from '../components/SetupGuide';
+import { loadSetupClosed, saveSetupClosed } from '../setupGuide';
 import StatusCards from '../components/StatusCards';
 import TelemetryGuide from '../components/TelemetryGuide';
 import TrendAlerts from '../components/TrendAlerts';
@@ -137,10 +140,12 @@ interface HistoryViewProps {
   source: string;
   // The alert limits the reader chose (#117).
   thresholds: Thresholds;
+  // Opens the setup panel from the sample note (#105).
+  onShowSetup: () => void;
 }
 
 // The loaded history, which has at least one snapshot.
-function HistoryView({ history, fetchInfo, selection: requestedSelection, onSelectionChange, range, onRangeChange, relative, onRelativeChange, markers, onMarkersChange, timeAxis, onTimeAxisChange, axisModes, onAxisModesChange, sourceKey, selectedNetwork, onSelectNetwork, source, thresholds }: HistoryViewProps) {
+function HistoryView({ history, fetchInfo, selection: requestedSelection, onSelectionChange, range, onRangeChange, relative, onRelativeChange, markers, onMarkersChange, timeAxis, onTimeAxisChange, axisModes, onAxisModesChange, sourceKey, selectedNetwork, onSelectNetwork, source, thresholds, onShowSetup }: HistoryViewProps) {
   const { t, language } = useI18n();
   // Only known networks are offered, by core's rule (#114): a snapshot whose network is unknown
   // does not split the history, and with two or more networks it is hidden, since it cannot be placed.
@@ -468,6 +473,11 @@ function HistoryView({ history, fetchInfo, selection: requestedSelection, onSele
             <p className="text-xs text-[#00ff9d]/80 leading-relaxed">
               {invented === 'sample' ? t('dashboard.sampleNote') : t('dashboard.generatedNote')}
             </p>
+            {invented === 'sample' && (
+              <button type="button" onClick={onShowSetup} className="glass-button mt-2 px-3 py-1 text-xs uppercase">
+                {t('setup.open')}
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -998,6 +1008,27 @@ function Dashboard() {
   const [selectedNetwork, setSelectedNetwork] = useState<string | null>(null);
 
   const history = state.status === 'ready' ? state.history : null;
+  // Local history file (#101): read in this browser only, never uploaded.
+  const [local, setLocal] = useState<{ history: SnapshotHistory; name: string } | null>(null);
+  const [localError, setLocalError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const openLocalFile = useCallback(async (file: File) => {
+    setLocalError(null);
+    if (file.size > MAX_HISTORY_BYTES) {
+      setLocalError(t('local.tooLarge', { label: MAX_HISTORY_LABEL }));
+      return;
+    }
+    try {
+      const history = parseHistoryText(await file.text());
+      if (history.snapshots.length === 0) {
+        setLocalError(t('local.empty', { name: file.name }));
+        return;
+      }
+      setLocal({ history, name: file.name });
+    } catch (error: unknown) {
+      setLocalError(error instanceof Error ? error.message : String(error));
+    }
+  }, [t]);
   const changeRange = useCallback(
     (section: IndexRange | null) => { if (history) setRange({ history, section }); },
     [history]
@@ -1006,6 +1037,7 @@ function Dashboard() {
   // the range until new data arrives (the range belongs to the history it was chosen on).
   const [indexSource, setIndexSource] = useState<string | null>(null);
   const applySource = useCallback((next: string, keepIndex = false) => {
+    setLocal(null);
     if (next !== source) {
       setRange(null);
       setSelectedNetwork(null);
@@ -1037,6 +1069,10 @@ function Dashboard() {
   // Keyboard shortcuts (#171), on unless turned off in the help window.
   const [shortcutsEnabled, setShortcutsEnabled] = useState(loadShortcutsEnabled);
   const [helpOpen, setHelpOpen] = useState(false);
+  // Setup guide (#105): shown until the reader closes it; closing is kept in this browser.
+  const [showSetup, setShowSetup] = useState(() => !loadSetupClosed());
+  const openSetup = useCallback(() => setShowSetup(true), []);
+  const closeSetup = useCallback(() => { setShowSetup(false); saveSetupClosed(true); }, []);
   const changeShortcutsEnabled = useCallback((enabled: boolean) => {
     setShortcutsEnabled(enabled);
     saveShortcutsEnabled(enabled);
@@ -1082,44 +1118,66 @@ function Dashboard() {
   }, [state, selectedNetwork, thresholds.regressionLimitPct]);
   usePageTitle(pageState, resolvedSource, selection, refresh?.status === 'refreshing');
 
+  const historyView = (history: SnapshotHistory, fetchInfo: FetchInfo | null, source: string, sourceKey: string) => (
+    <HistoryView
+      history={history}
+      fetchInfo={fetchInfo}
+      source={source}
+      selection={selection}
+      onSelectionChange={setSelection}
+      sourceKey={sourceKey}
+      range={range?.history === history ? range.section : null}
+      onRangeChange={changeRange}
+      relative={relative}
+      onRelativeChange={setRelative}
+      timeAxis={timeAxis}
+      onTimeAxisChange={setTimeAxis}
+      markers={markers}
+      onMarkersChange={setMarkers}
+      axisModes={axisModes}
+      onAxisModesChange={changeAxisModes}
+      selectedNetwork={selectedNetwork}
+      onSelectNetwork={setSelectedNetwork}
+      thresholds={thresholds}
+      onShowSetup={openSetup}
+    />
+  );
   const content = (current: HistoryState) => {
+    if (local) return historyView(local.history, null, `local:${local.name}`, `local:${local.name}`);
+    const retry = () => load(source);
+    const sample = () => applySource('');
     switch (current.status) {
       case 'loading': return <LoadingScreen progress={progress} />;
-      case 'rate-limited': return <RateLimitedScreen error={current.error} />;
-      case 'failed': return <ErrorScreen error={current.error} />;
-      case 'empty': return <EmptyScreen />;
+      case 'rate-limited': return <RateLimitedScreen error={current.error} source={resolvedSource} onRetry={retry} onSample={sample} />;
+      case 'failed': return <ErrorScreen error={current.error} source={resolvedSource} onRetry={retry} onSample={sample} />;
+      case 'empty': return <EmptyScreen onSetup={openSetup} onSample={sample} />;
       case 'index': return (
         <HistoryIndexView index={current.index} contracts={current.contracts} onOpen={openIndexedContract} />
       );
-      case 'ready': return (
-        <HistoryView
-          history={current.history}
-          fetchInfo={current.fetchInfo}
-          source={resolvedSource}
-          selection={selection}
-          onSelectionChange={setSelection}
-          sourceKey={source || 'sample-data'}
-          range={range?.history === current.history ? range.section : null}
-          onRangeChange={changeRange}
-          relative={relative}
-          onRelativeChange={setRelative}
-          timeAxis={timeAxis}
-          onTimeAxisChange={setTimeAxis}
-          markers={markers}
-          onMarkersChange={setMarkers}
-          axisModes={axisModes}
-          onAxisModesChange={changeAxisModes}
-          selectedNetwork={selectedNetwork}
-          onSelectNetwork={setSelectedNetwork}
-          thresholds={thresholds}
-        />
-      );
+      case 'ready': return historyView(current.history, current.fetchInfo, resolvedSource, source || 'sample-data');
     }
   };
 
+  const onDrop = (event: DragEvent) => {
+    event.preventDefault();
+    setDragging(false);
+    const file = event.dataTransfer.files?.[0];
+    if (file) void openLocalFile(file);
+  };
+
   return (
-    <div className="min-h-screen p-4 md:p-8 relative z-10 selection:bg-[#00ff9d] selection:text-black">
-      <Header onApplySource={applySource} recentSources={recentSources} onRemoveRecent={removeRecent} onClearRecent={clearRecent} onShowShortcuts={() => setHelpOpen(true)} refreshing={refresh?.status === 'refreshing'} />
+    <div
+      className="min-h-screen p-4 md:p-8 relative z-10 selection:bg-[#00ff9d] selection:text-black"
+      onDragOver={event => { event.preventDefault(); setDragging(true); }}
+      onDragLeave={event => { if (event.currentTarget === event.target) setDragging(false); }}
+      onDrop={onDrop}
+    >
+      {dragging && (
+        <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center bg-black/70 border-2 border-dashed border-[#00ff9d] text-[#00ff9d] text-sm uppercase tracking-widest">
+          {t('local.drop')}
+        </div>
+      )}
+      <Header onApplySource={applySource} recentSources={recentSources} onRemoveRecent={removeRecent} onClearRecent={clearRecent} onShowShortcuts={() => setHelpOpen(true)} refreshing={refresh?.status === 'refreshing'} onLocalFile={file => void openLocalFile(file)} />
       {helpOpen && <ShortcutsHelp enabled={shortcutsEnabled} onEnabledChange={changeShortcutsEnabled} onClose={() => setHelpOpen(false)} />}
 
       <TimeSettingsContext.Provider value={{ ...timeSettings, locale: language }}>
@@ -1127,6 +1185,21 @@ function Dashboard() {
           <TimeControls settings={timeSettings} onChange={changeTimeSettings} />
           <ThresholdSettings thresholds={thresholds} onChange={changeThresholds} />
           {refresh?.status === 'failed' && <RefreshFailed refresh={refresh} />}
+          {showSetup && <SetupGuide onClose={closeSetup} />}
+          {localError && (
+            <p role="alert" className="text-xs text-[#ff0080] border border-[#ff0080]/40 bg-[#ff0080]/5 p-3 break-words">
+              {t('local.failed')} {localError}
+            </p>
+          )}
+          {local && (
+            <div role="status" className="glass-panel p-3 flex flex-wrap items-center gap-3 text-xs text-[#00ff9d]">
+              <span className="break-all">{t('local.loaded', { name: local.name })}</span>
+              <span className="text-[#00ff9d]/70">{t('local.notUploaded')}</span>
+              <button type="button" onClick={() => { setLocal(null); setLocalError(null); }} className="glass-button ml-auto px-3 py-1 text-xs uppercase">
+                {t('local.close')}
+              </button>
+            </div>
+          )}
           {indexSource && source !== indexSource && (
             <button
               type="button"
