@@ -92,9 +92,9 @@ export function RateLimitedScreen({ error, source, onRetry, onSample }: { error:
         {error.retryAt ? <>{t('app.tryAgainAfter')} <Time value={error.retryAt} />.</> : t('app.tryAgainLater')}
       </p>
       {remaining !== null && remaining > 0 && (
-        <p role="timer" className="text-sm text-[#ffd400] mt-2">{t('app.countdown', { seconds: remaining })}</p>
+        <p role="timer" className="text-sm text-[var(--s4)] mt-2">{t('app.countdown', { seconds: remaining })}</p>
       )}
-      {source && <p className="text-[10px] text-[#00ff9d]/60 mt-3 break-all">{t('app.failedAddress')} {shortSource(source)}</p>}
+      {source && <p className="text-[10px] text-accent/60 mt-3 break-all">{t('app.failedAddress')} {shortSource(source)}</p>}
       <div className={remaining !== null && remaining > 0 ? '[&_button]:opacity-50 [&_button]:cursor-not-allowed' : ''}>
         <div className="flex flex-wrap items-center justify-center gap-3 mt-4" aria-disabled={remaining !== null && remaining > 0}>
           {onRetry && (
@@ -128,10 +128,13 @@ export function ErrorScreen({ error, source, onRetry, onSample }: { error: Error
   }, []);
 
   return (
-    <div className="bg-alert/10 border border-alert p-8 text-center text-alert backdrop-blur-xl shadow-[0_0_30px_color-mix(in srgb, var(--alert) 20%, transparent)]">
+    <div ref={ref} tabIndex={-1} className="bg-alert/10 border border-alert p-8 text-center text-alert backdrop-blur-xl shadow-[0_0_30px_color-mix(in srgb, var(--alert) 20%, transparent)]">
       <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-alert animate-pulse" />
       <h2 className="text-xl font-bold mb-2 tracking-widest uppercase">{t('app.loadErrorTitle')}</h2>
       <p className="text-alert/80 text-sm">{error.message}</p>
+      {notFound && <p className="text-alert/80 text-xs mt-2">{t('app.privateRepoNote')}</p>}
+      {source && <p className="text-[10px] text-alert/70 mt-3 break-all">{t('app.failedAddress')} <span>{shortSource(source)}</span></p>}
+      {(onRetry || onSample) && <ScreenButtons onRetry={onRetry} onSample={onSample} />}
     </div>
   );
 }
@@ -145,12 +148,12 @@ export function EmptyScreen({ onSetup, onSample }: { onSetup?: () => void; onSam
       <p className="text-sm">{t('app.emptyBody')}</p>
       <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
         {onSetup && (
-          <button type="button" onClick={onSetup} className="glass-button px-4 py-2 text-xs uppercase text-[#00ff9d]">
+          <button type="button" onClick={onSetup} className="glass-button px-4 py-2 text-xs uppercase text-accent">
             {t('setup.open')}
           </button>
         )}
         {onSample && (
-          <button type="button" onClick={onSample} className="glass-button px-4 py-2 text-xs uppercase text-[#00ff9d]">
+          <button type="button" onClick={onSample} className="glass-button px-4 py-2 text-xs uppercase text-accent">
             {t('app.backToSample')}
           </button>
         )}

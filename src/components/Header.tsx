@@ -70,7 +70,7 @@ function Header({ onApplySource, recentSources, onRemoveRecent, onClearRecent, o
 
         <ThemeSwitch choice={choice} onChoose={setChoice} />
 
-        <SourceForm onApply={onApplySource} recentSources={recentSources} onRemoveRecent={onRemoveRecent} onClearRecent={onClearRecent} refreshing={refreshing} />
+        <SourceForm onApply={onApplySource} recentSources={recentSources} onRemoveRecent={onRemoveRecent} onClearRecent={onClearRecent} refreshing={refreshing} onLocalFile={onLocalFile} />
       </div>
     </header>
   );

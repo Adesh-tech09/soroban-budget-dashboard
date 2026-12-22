@@ -1166,8 +1166,13 @@ function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen p-4 md:p-8 relative z-10 selection:bg-accent selection:text-on-accent">
-      <Header onApplySource={applySource} recentSources={recentSources} onRemoveRecent={removeRecent} onClearRecent={clearRecent} onShowShortcuts={() => setHelpOpen(true)} refreshing={refresh?.status === 'refreshing'} />
+    <div
+      className={`min-h-screen p-4 md:p-8 relative z-10 selection:bg-accent selection:text-on-accent ${dragging ? 'ring-2 ring-accent/60' : ''}`}
+      onDragOver={event => { event.preventDefault(); setDragging(true); }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={onDrop}
+    >
+      <Header onApplySource={applySource} recentSources={recentSources} onRemoveRecent={removeRecent} onClearRecent={clearRecent} onShowShortcuts={() => setHelpOpen(true)} refreshing={refresh?.status === 'refreshing'} onLocalFile={openLocalFile} />
       {helpOpen && <ShortcutsHelp enabled={shortcutsEnabled} onEnabledChange={changeShortcutsEnabled} onClose={() => setHelpOpen(false)} />}
 
       <TimeSettingsContext.Provider value={{ ...timeSettings, locale: language }}>
@@ -1177,14 +1182,14 @@ function Dashboard() {
           {refresh?.status === 'failed' && <RefreshFailed refresh={refresh} />}
           {showSetup && <SetupGuide onClose={closeSetup} />}
           {localError && (
-            <p role="alert" className="text-xs text-[#ff0080] border border-[#ff0080]/40 bg-[#ff0080]/5 p-3 break-words">
+            <p role="alert" className="text-xs text-alert border border-alert/40 bg-alert/5 p-3 break-words">
               {t('local.failed')} {localError}
             </p>
           )}
           {local && (
-            <div role="status" className="glass-panel p-3 flex flex-wrap items-center gap-3 text-xs text-[#00ff9d]">
+            <div role="status" className="glass-panel p-3 flex flex-wrap items-center gap-3 text-xs text-accent">
               <span className="break-all">{t('local.loaded', { name: local.name })}</span>
-              <span className="text-[#00ff9d]/70">{t('local.notUploaded')}</span>
+              <span className="text-accent/70">{t('local.notUploaded')}</span>
               <button type="button" onClick={() => { setLocal(null); setLocalError(null); }} className="glass-button ml-auto px-3 py-1 text-xs uppercase">
                 {t('local.close')}
               </button>

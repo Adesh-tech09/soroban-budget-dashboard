@@ -111,7 +111,7 @@ function SourceForm({ onApply, recentSources, onRemoveRecent, onClearRecent, ref
           <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
         </button>
       </div>
-      <p role="status" aria-live="polite" aria-label={t('source.hintLabel')} className={`mt-1 text-[10px] leading-relaxed ${hint?.tone === 'error' ? 'text-[#ff0080]' : 'text-[#00ff9d]/70'}`}>
+      <p role="status" aria-live="polite" aria-label={t('source.hintLabel')} className={`mt-1 text-[10px] leading-relaxed ${hint?.tone === 'error' ? 'text-alert' : 'text-accent/70'}`}>
         {hint?.key ? t(hint.key, hint.vars) : ''}
       </p>
       <button
