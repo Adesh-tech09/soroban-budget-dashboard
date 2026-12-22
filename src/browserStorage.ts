@@ -24,6 +24,7 @@ export const STORED: StoredKind[] = [
   { id: 'changes', key: 'soroban-budget-dashboard:change-mode' },
   { id: 'guide', key: 'soroban-budget-dashboard:guide-open' },
   { id: 'shortcuts', key: 'budgetgate.shortcuts.enabled' },
+  { id: 'setup', key: 'soroban-budget-dashboard:setup-closed' },
 ];
 
 // Also covers a key an older version of the site wrote.
